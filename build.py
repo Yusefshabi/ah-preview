@@ -77,7 +77,7 @@ src = open('index.html', encoding='utf8').read()
 SPRITE = re.search(r'<!-- SVG sprite -->.*?</svg>\n', src, re.S).group(0)
 LOGO = '''<svg class="logo__mark" aria-hidden="true"><use href="#ah-mark"/></svg>
     <span class="logo__text"><span class="logo__name">Attractive Home</span><span class="logo__tag">Interior Design &amp; Fit-Out</span></span>'''
-LINKS = [('About', '/about/'), ('Services', '/services/'), ('Portfolio', '/portfolio/'), ('Process', '/#process'), ('FAQ', '/#faq'), ('Contact', '/contacts/')]
+LINKS = [('About', '/about/'), ('Services', '/services/'), ('Kitchens', '/kitchens/'), ('Wardrobes', '/wardrobes/'), ('Portfolio', '/portfolio/'), ('Contact', '/contacts/')]
 
 def nav(active='', path='/'):
     li = '\n    '.join(f'<a href="{h}"{CUR if h == active else ""}>{t}</a>' for t, h in LINKS)
@@ -123,12 +123,15 @@ FOOTER = f'''<!-- ============ FOOTER ============ -->
       <a href="/services/#interior-design">Interior Design</a>
       <a href="/services/#fit-out">Fit-Out Interiors</a>
       <a href="/services/#joinery">Bespoke Joinery</a>
+      <a href="/kitchens/">Kitchen Collections</a>
+      <a href="/wardrobes/">Wardrobe Collections</a>
     </nav>
     <nav aria-label="Company">
       <h4>Studio</h4>
       <a href="/about/">About</a>
       <a href="/portfolio/">Portfolio</a>
       <a href="/#process">Process</a>
+      <a href="/#faq">FAQ</a>
       <a href="/contacts/">Contact</a>
     </nav>
     <nav aria-label="Social">
@@ -556,6 +559,173 @@ contact = hero('Contact', 'Tell us about <em>your space.</em>',
 PAGES.append(page('/contacts/', 'Contact Attractive Home | Free Interior Design Consultation in Dubai',
      'Book a free design consultation with Attractive Home in Dubai. WhatsApp or call +971 58 884 0028, email info@attractivehome.ae, or visit the studio in Al Nahda 1.',
      contact, '/contacts/', (('Home', '/'), ('Contact', '/contacts/')), note='© Attractive Home'))
+
+# ------------------------------------------------------------------ KITCHENS / WARDROBES / COLLECTIONS
+import collections_data as CD
+NOTE_COLL = 'Collection images show typical designs. Final finishes and fittings are confirmed in your quotation.'
+GENERIC_P = 'Choose a collection as a starting point. Fronts, colours, handles and internal fittings are all specified for your project.'
+STEPS = [('Consultation', 'Tell us how you use the space and what you have in mind.'),
+         ('Design', 'We draw your layout and show you the finishes in 3D.'),
+         ('Installation', 'Our team installs everything and hands over a finished room.')]
+
+def cimg(c, n, sizes, eager=False):
+    return (f'<img src="/assets/c/{c["slug"]}/{n}-s.webp" srcset="/assets/c/{c["slug"]}/{n}-s.webp 640w, /assets/c/{c["slug"]}/{n}.webp 1600w" sizes="{sizes}" '
+            f'{LOAD_EAGER if eager else LOAD_LAZY} decoding="async" alt="{e(CD.alt(c))}">')
+
+def ccard(c, n):
+    return (f'<li class="pcard" data-reveal><a href="/collections/{c["slug"]}/"><div class="pcard__img">{cimg(c, n, "(min-width:900px) 31vw, (min-width:561px) 46vw, 92vw")}</div>'
+            f'<p>{e(c["style"])}</p><h3>{e(c["name"])}</h3><span class="pcard__tag">{e(c["tag"])}</span></a></li>')
+
+def listing(kind):
+    K = kind == 'kitchen'
+    items = [c for c in CD.COLLECTIONS if c[kind]]
+    path = '/kitchens/' if K else '/wardrobes/'
+    label = 'Kitchens' if K else 'Wardrobes'
+    crumbs = (('Home', '/'), (label, path))
+    count = 'Six' if K else 'Seven'
+    h1 = 'Kitchens made for <em>the way you live.</em>' if K else 'Wardrobes built once, <em>loved for years.</em>'
+    lead = 'Six collections, each planned around your room and built to order.' if K else 'Seven collections for dressing rooms and fitted bedroom storage.'
+    hero_img = '/assets/c/qasr/3.webp' if K else '/assets/c/pages/1.webp'
+    hero_alt = 'Kitchen with a backlit stone island by Attractive Home' if K else 'Walk-in wardrobe with glass cabinets and a central island by Attractive Home'
+    eyebrow = 'Cabinetry planned around your home' if K else 'Storage planned around the room'
+    h2 = 'Not a set of <em>standard units.</em>' if K else 'Start with <em>what you own.</em>'
+    p1 = ('Every kitchen starts with the architecture of the house and how you actually cook, store and host. We resolve layout, proportions, sightlines, finishes and lighting together, so the result works as one piece of joinery.' if K
+          else 'A good wardrobe begins with what goes in it: how much hangs, how much folds, what you reach for every day. From there we plan walk-in rooms, floor-to-ceiling runs and islands, with glass fronts and lighting where they help.')
+    feats = (['Floor-to-ceiling cabinetry', 'Integrated appliances', 'Island storage', 'Deep drawers', 'Pantry systems', 'Concealed storage', 'Integrated lighting', 'Timber veneer', 'High-gloss and matte lacquer', 'Stone worktops'] if K
+             else ['Walk-in wardrobes', 'Floor-to-ceiling cabinetry', 'Glass-front cabinetry', 'Wardrobe islands', 'Integrated lighting', 'Tailored interiors', 'Concealed storage', 'Shoe and bag display'])
+    steps_h = 'Three steps to <em>your new kitchen.</em>' if K else 'Three steps to <em>your new wardrobe.</em>'
+    body = hero(label, h1, lead, hero_img, hero_alt, crumbs) + f'''
+<section class="section">
+  <div class="wrap split">
+    <div>
+      <p class="eyebrow" data-reveal>{eyebrow}</p>
+      <h2 class="h2" data-split>{h2}</h2>
+    </div>
+    <div class="prose" data-reveal>
+      <p class="prose__lead">{p1}</p>
+      <p>{GENERIC_P}</p>
+    </div>
+  </div>
+</section>
+
+<section class="section section--alt" id="collections">
+  <div class="wrap">
+    <header class="head">
+      <p class="eyebrow" data-reveal>The collections</p>
+      <h2 class="h2" data-split>{count} {label.lower()}, <em>one standard of finish.</em></h2>
+    </header>
+    <ul class="pgrid">
+      {chr(10).join('      ' + ccard(c, c[kind]) for c in items)}
+    </ul>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap split">
+    <div>
+      <p class="eyebrow" data-reveal>Features and finishes</p>
+      <h2 class="h2" data-split>Considered in <em>every detail.</em></h2>
+    </div>
+    <ul class="feat" data-reveal>{''.join(f'<li>{e(x)}</li>' for x in feats)}</ul>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <header class="head">
+      <p class="eyebrow eyebrow--light" data-reveal>How it works</p>
+      <h2 class="h2 h2--light" data-split>{steps_h}</h2>
+    </header>
+    <div class="roles roles--3">
+      {''.join(f'<article class="role" data-reveal style="--d:{i * .08:.2f}s"><span>0{i + 1}</span><h3>{e(h)}</h3><p>{e(t)}</p></article>' for i, (h, t) in enumerate(STEPS))}
+    </div>
+  </div>
+</section>
+''' + cta('Ready for <em>a new kitchen?</em>' if K else 'Ready for <em>a new wardrobe?</em>')
+    ld = {"@context": "https://schema.org", "@type": "CollectionPage", "name": label + ' | Attractive Home', "url": SITE + path,
+          "mainEntity": {"@type": "ItemList", "numberOfItems": len(items), "itemListElement": [
+              {"@type": "ListItem", "position": i + 1, "url": f"{SITE}/collections/{c['slug']}/", "name": c['name']} for i, c in enumerate(items)]}}
+    t = 'Custom Kitchens in Dubai | Kitchen Collections | Attractive Home' if K else 'Custom Wardrobes & Dressing Rooms in Dubai | Attractive Home'
+    dsc = ('Six kitchen collections, from framed shaker to high-gloss lacquer and timber veneer. Planned around your home, made to order and installed by Attractive Home in Dubai.' if K
+           else 'Seven wardrobe collections for walk-in dressing rooms and fitted bedroom storage. Planned around your room, made to order and installed by Attractive Home in Dubai.')
+    return page(path, t, dsc, body, path, crumbs, og=hero_img, note=NOTE_COLL, preload=hero_img, extra_ld=ld)
+
+PAGES.append(listing('kitchen'))
+PAGES.append(listing('wardrobe'))
+
+for i, c in enumerate(CD.COLLECTIONS):
+    K, W = bool(c['kitchen']), bool(c['wardrobe'])
+    parent = ('Kitchens', '/kitchens/') if K else ('Wardrobes', '/wardrobes/')
+    kind = 'Kitchen and wardrobe collection' if K and W else 'Kitchen collection' if K else 'Wardrobe collection'
+    path = f"/collections/{c['slug']}/"
+    crumbs = (('Home', '/'), parent, (c['name'], path))
+    prev, nxt = CD.COLLECTIONS[i - 1], CD.COLLECTIONS[(i + 1) % len(CD.COLLECTIONS)]
+    cover = f"/assets/c/{c['slug']}/{c['photos'][0]}.webp"
+    facts = (f'<ul class="facts" data-reveal style="--d:.5s"><li><small>Style</small>{e(c["style"])}</li><li><small>Suited to</small>{e(CD.suited(c))}</li>'
+             f'<li><small>Finishes</small>{len(c["colours"])} finishes</li>'
+             f'<li><small>Gallery</small><button type="button" class="facts__btn" data-open-gallery>{len(c["photos"])} photos <svg aria-hidden="true"><use href="#i-arrow"/></svg></button></li></ul>')
+    rest = c['photos'][1:]
+    cls = layout(len(rest))
+    sz = {'s-big': '(min-width:900px) 62vw, 92vw', 's-full': '92vw', 's-half': '(min-width:900px) 46vw, 92vw'}
+    grid = '\n      '.join(
+        f'<a class="shot {cls[k]}" href="/assets/c/{c["slug"]}/{n}.webp" data-reveal style="--d:{(k % 3) * .09:.2f}s">{cimg(c, n, sz.get(cls[k], "(min-width:900px) 31vw, 46vw"))}'
+        f'<span class="shot__cap"><span class="shot__no">{k + 2:02d} / {len(c["photos"]):02d}</span></span></a>' for k, n in enumerate(rest))
+    body = hero(kind, e(c['name']), e(c['tag']), cover, CD.alt(c), crumbs, facts) + f'''
+<section class="section">
+  <div class="wrap split">
+    <div>
+      <p class="eyebrow" data-reveal>About the collection</p>
+      <h2 class="h2" data-split>{e(c['name'])} <em>in detail.</em></h2>
+    </div>
+    <div>
+      <div class="prose" data-reveal><p class="prose__lead">{e(c['intro'])}</p></div>
+      <ol class="plist plist--top">
+        {''.join(f'<li data-reveal><span>0{k + 1}</span><div><h3>{e(d[0])}</h3><p>{e(d[1])}</p></div></li>' for k, d in enumerate(c['details']))}
+      </ol>
+    </div>
+  </div>
+</section>
+
+<section class="section section--tight section--flush">
+  <div class="wrap">
+    <div class="shots" id="gallery" data-cover="{cover}">
+      {grid}
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap split">
+    <div>
+      <p class="eyebrow" data-reveal>Where it works</p>
+      <h2 class="h2" data-split>Made for <em>these spaces.</em></h2>
+    </div>
+    <ul class="ticks ticks--top" data-reveal>{''.join(f'<li>{e(a[0])}</li>' for a in c['apps'])}</ul>
+  </div>
+</section>
+
+<section class="section section--alt">
+  <div class="wrap">
+    <header class="head">
+      <p class="eyebrow" data-reveal>Colours and finishes</p>
+      <h2 class="h2" data-split>Choose <em>your finish.</em></h2>
+      <p class="head__lead" data-reveal>Colours on screen are a guide. We bring physical samples to your consultation.</p>
+    </header>
+    <ul class="finishes">
+      {''.join(f'<li class="finish" data-reveal style="--d:{k * .05:.2f}s"><img src="/assets/c/{c["slug"]}/s{n}.webp" width="240" height="240" loading="lazy" decoding="async" alt=""><span>{e(col)}</span></li>' for k, (n, col) in enumerate(zip(c['sw'], c['colours'])))}
+    </ul>
+    <nav class="pnav" aria-label="More collections">
+      <a href="/collections/{prev['slug']}/"><small>Previous collection</small><span>{e(prev['name'])}</span></a>
+      <a href="{parent[1]}" class="pnav__all">All {parent[0].lower()}</a>
+      <a href="/collections/{nxt['slug']}/"><small>Next collection</small><span>{e(nxt['name'])}</span></a>
+    </nav>
+  </div>
+</section>
+''' + cta('Interested in <em>this collection?</em>')
+    ld = {"@context": "https://schema.org", "@type": "Product", "name": f"{c['name']} collection", "category": c['style'], "description": c['tag'], "url": SITE + path,
+          "image": [f"{SITE}/assets/c/{c['slug']}/{n}.webp" for n in c['photos']], "brand": {"@type": "Brand", "name": "Attractive Home"}}
+    PAGES.append(page(path, CD.title(c), CD.desc(c), body, parent[1], crumbs, og=cover, note=NOTE_COLL, preload=cover, extra_ld=ld,
+                      scripts='<script src="/js/pages.js" defer></script>\n'))
 
 # ------------------------------------------------------------------ keep homepage nav / footer in sync
 h = src

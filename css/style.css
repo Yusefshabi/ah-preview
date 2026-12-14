@@ -259,6 +259,10 @@ svg{width:1em;height:1em;flex:none}
 .tile--img p{color:rgba(255,255,255,.82)}
 .tile--wide{grid-column:span 12;grid-row:span 1;min-height:clamp(320px,36vw,480px)}
 
+.tile--half{grid-column:span 6;grid-row:span 1;min-height:clamp(340px,38vw,520px)}
+.section--after{padding-top:0}
+@media (max-width:899px){.tile--half{grid-column:span 12;min-height:360px}}
+
 /* ---------- areas ---------- */
 .areas{padding-bottom:clamp(60px,8vw,110px);overflow:hidden;background:var(--paper-2)}
 .marquee{display:flex;flex-direction:column;gap:6px;-webkit-mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent)}
