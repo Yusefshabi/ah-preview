@@ -89,3 +89,4 @@
   [dir=rtl] .logo__tag{font-size:9.5px}
   [dir=rtl] .hero__img{object-position:80% 50%}
 }
+@media (max-width:899px){[dir=rtl] .roles--3 .role,[dir=rtl] .roles--3 .role:nth-child(even){padding:22px 0;border-right:0}}
